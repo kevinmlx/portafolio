@@ -1,0 +1,68 @@
+---
+interface Props {
+  index: number;
+  title?: string;
+  category?: string;
+  href?: string;
+  image?: string;
+  imageAlt?: string;
+  tech?: string[];
+  aspect?: string;
+  width?: string;
+  align?: 'start' | 'end';
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  index,
+  title,
+  category,
+  href,
+  image,
+  imageAlt,
+  tech = [],
+  aspect = '4 / 5',
+  width = '100%',
+  align = 'start',
+  priority = index === 1,
+  class: className = '',
+} = Astro.props;
+
+const number = String(index).padStart(2, '0');
+const label = title ?? `Espacio ${number}`;
+const Tag = href ? 'a' : 'article';
+---
+
+<Tag
+  class:list={['work-card', `work-card--${align}`, className]}
+  {...(href ? { href } : {})}
+  style={`--aspect: ${aspect}; --card-width: ${width}`}
+>
+  <div class="work-frame">
+    {image ? (
+      <img
+        src={image}
+        alt={imageAlt ?? label}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        decoding="async"
+      />
+    ) : (
+      <span class="work-frame-index" aria-hidden="true">{number}</span>
+    )}
+
+    {tech.length > 0 ? (
+      <ul class="work-frame-tech" aria-label="Tecnologías">
+        {tech.map((item) => <li>{item}</li>)}
+      </ul>
+    ) : (
+      !image && <span class="work-frame-label" aria-hidden="true">imagen</span>
+    )}
+  </div>
+
+  <div class="work-caption">
+    <h3>{label}</h3>
+    {category && <p>{category}</p>}
+  </div>
+</Tag>

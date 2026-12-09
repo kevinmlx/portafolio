@@ -1,0 +1,11 @@
+@import url('https://fonts.bunny.net/css?family=geist:ital,wght@0,400;0,700;1,400;1,700');
+@import url('https://fonts.bunny.net/css?family=geist+mono:ital,wght@0,400;0,700;1,400;1,700');
+@import url('https://fonts.bunny.net/css?family=merriweather:ital,wght@0,400;0,700;1,400;1,700');
+
+@import "tailwindcss";
+
+@theme {
+  --font-geist: "Geist", sans-serif;
+  --font-geist-mono: "Geist Mono", monospace;
+  --font-merriweather: "Merriweather", serif;
+}

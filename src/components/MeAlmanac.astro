@@ -1,0 +1,151 @@
+---
+import { SITE } from '../consts';
+
+const ME = {
+  role: 'Desarrollador por gusto y profesión.',
+  dayNote: 'Construyo sitios, interfaces y experimentos.',
+  work: ['Astro', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'CSS', 'Vite', 'Git'],
+  art: 'Literatura, guitarra y escritura.',
+  book: {
+    title: 'Siddhartha',
+    note: 'el libro que más me representa',
+  },
+  songs: [
+    { title: 'Aruarian Dance', artist: 'Nujabes', note: 'la que suena siempre' },
+    {
+      title: 'No soy de aquí ni soy de allá',
+      artist: 'Facundo Cabral',
+      note: 'la que me acompaña',
+    },
+  ],
+  books: ['Crimen y castigo', 'Niebla', 'Notas del subsuelo'],
+  albums: ['La nube en el jardín', 'La vida era más corta', 'Euphanasia (Buhodermia)'],
+  artists: ['Facundo Cabral', 'Canserbero', 'Nujabes'],
+  email: SITE.EMAIL,
+};
+---
+
+<section id="me" class="me" aria-labelledby="me-title">
+  <header class="me-head">
+    <h2 class="me-title" id="me-title">me</h2>
+  </header>
+
+  <div class="me-almanac" data-me-card data-state="day">
+    <div class="me-almanac-control">
+      <button
+        class="me-dial"
+        type="button"
+        data-me-toggle
+        aria-pressed="false"
+        aria-label="Ver lo que me hace"
+      >
+        <span class="me-dial-label" data-me-toggle-label>lo que me hace</span>
+        <span class="me-dial-mount" aria-hidden="true">
+          <span class="me-dial-face">
+            <span class="me-dial-icon">
+              <svg class="me-icon me-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path>
+              </svg>
+              <svg class="me-icon me-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                <path d="M19.2 15.1A8 8 0 0 1 8.9 4.8 8 8 0 1 0 19.2 15.1Z"></path>
+              </svg>
+            </span>
+            <span class="me-dial-knob"></span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <div class="me-almanac-spread">
+      <div class="me-almanac-copy">
+        <section class="me-face me-day" aria-labelledby="me-day-title">
+          <h3 class="me-kicker" id="me-day-title">lo que hago</h3>
+          <p class="me-lead">{ME.role}</p>
+          <p class="me-body">{ME.dayNote}</p>
+          <div class="me-day-shelf">
+            <p class="me-shelf-label">con qué trabajo</p>
+            <ul class="me-list me-list--inline">
+              {ME.work.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section class="me-face me-night" aria-labelledby="me-night-title">
+          <h3 class="me-kicker" id="me-night-title">lo que me hace</h3>
+          <p class="me-lead">{ME.art}</p>
+
+          <div class="me-feature">
+            <p class="me-feature-title">{ME.book.title}</p>
+            <p class="me-feature-note">{ME.book.note}</p>
+          </div>
+
+          <ul class="me-songs">
+            {ME.songs.map((song) => (
+              <li>
+                <span class="me-song-title">{song.title}</span>
+                <span class="me-song-meta">{song.artist}</span>
+                <span class="me-song-note">{song.note}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="me-shelf">
+            <div>
+              <p class="me-shelf-label">libros</p>
+              <ul class="me-list">
+                {ME.books.map((book) => <li>{book}</li>)}
+              </ul>
+            </div>
+            <div>
+              <p class="me-shelf-label">discos</p>
+              <ul class="me-list">
+                {ME.albums.map((album) => <li>{album}</li>)}
+              </ul>
+            </div>
+            <div>
+              <p class="me-shelf-label">en rotación</p>
+              <ul class="me-list">
+                {ME.artists.map((artist) => <li>{artist}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <a class="me-email" href={`mailto:${ME.email}`}>{ME.email}</a>
+      </div>
+
+      <figure class="me-portrait">
+        <div class="me-portrait-frame">
+          <span aria-hidden="true">km</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initMeAlmanac() {
+    const card = document.querySelector<HTMLElement>('[data-me-card]');
+    if (!card || card.dataset.ready === 'true') return;
+    card.dataset.ready = 'true';
+
+    const button = card.querySelector<HTMLButtonElement>('[data-me-toggle]');
+    if (!button) return;
+
+    const setState = (night: boolean) => {
+      card.dataset.state = night ? 'night' : 'day';
+      button.setAttribute('aria-pressed', String(night));
+      button.setAttribute('aria-label', night ? 'Ver lo que hago' : 'Ver lo que me hace');
+      const label = button.querySelector<HTMLElement>('[data-me-toggle-label]');
+      if (label) label.textContent = night ? 'lo que hago' : 'lo que me hace';
+    };
+
+    button.addEventListener('click', () => {
+      setState(card.dataset.state !== 'night');
+    });
+  }
+
+  initMeAlmanac();
+  document.addEventListener('astro:page-load', initMeAlmanac);
+</script>

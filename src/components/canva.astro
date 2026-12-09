@@ -1,0 +1,172 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<div
+  data-landscape-container
+  class:list={[
+    "relative w-full h-[360px] md:h-[460px] overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-[#f4f3ef] dark:bg-neutral-950 select-none",
+    className,
+  ]}
+>
+  <canvas
+    data-landscape-canvas
+    class="block w-full h-full pointer-events-none"
+    aria-hidden="true"></canvas>
+
+  <!-- Capa opcional de contenido encima del paisaje -->
+  <div class="relative z-10 flex flex-col justify-end h-full p-6 md:p-10">
+    <slot />
+  </div>
+</div>
+
+<script>
+  function initLandscapes() {
+    const containers = document.querySelectorAll<HTMLElement>(
+      "[data-landscape-container]"
+    );
+
+    containers.forEach((container) => {
+      // Evitar inicializar dos veces el mismo componente
+      if (container.dataset.initialized === "true") return;
+      container.dataset.initialized = "true";
+
+      const canvas = container.querySelector<HTMLCanvasElement>(
+        "[data-landscape-canvas]"
+      );
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let animationFrameId = 0;
+      let time = 0;
+
+      const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+      const resize = () => {
+        const rect = container.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        const rect = container.getBoundingClientRect();
+        pointer.tx =
+          ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        pointer.ty =
+          ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+      };
+
+      const onPointerLeave = () => {
+        pointer.tx = 0;
+        pointer.ty = 0;
+      };
+
+      const drawRidge = (
+        baseY: number,
+        amp: number,
+        freq: number,
+        phase: number,
+        parallaxX: number,
+        parallaxY: number,
+        color: string
+      ) => {
+        ctx.beginPath();
+        const offsetX = pointer.x * parallaxX;
+        const offsetY = pointer.y * parallaxY;
+
+        ctx.moveTo(-40, height + 40);
+        for (let x = -40; x <= width + 40; x += 10) {
+          const nx = (x + offsetX) * freq;
+          const y =
+            baseY +
+            offsetY +
+            Math.sin(nx + phase) * amp +
+            Math.cos(nx * 0.52 - phase * 0.65) * (amp * 0.45);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width + 40, height + 40);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+
+      const drawFrame = () => {
+        const isDark = document.documentElement.classList.contains("dark");
+
+        ctx.clearRect(0, 0, width, height);
+
+        const layers = isDark
+          ? [
+              "rgba(245, 245, 244, 0.06)",
+              "rgba(245, 245, 244, 0.14)",
+              "rgba(245, 245, 244, 0.32)",
+            ]
+          : [
+              "rgba(28, 25, 23, 0.08)",
+              "rgba(28, 25, 23, 0.20)",
+              "rgba(28, 25, 23, 0.62)",
+            ];
+
+        drawRidge(height * 0.46, 24, 0.0055, time, -10, -5, layers[0]);
+        drawRidge(height * 0.62, 32, 0.0085, time * 1.2, -22, -11, layers[1]);
+        drawRidge(height * 0.78, 20, 0.0135, time * 1.45, -36, -18, layers[2]);
+      };
+
+      const render = () => {
+        if (!document.hidden && !prefersReducedMotion) {
+          time += 0.007;
+          pointer.x = lerp(pointer.x, pointer.tx, 0.07);
+          pointer.y = lerp(pointer.y, pointer.ty, 0.07);
+          drawFrame();
+        }
+        animationFrameId = requestAnimationFrame(render);
+      };
+
+      const observer = new ResizeObserver(resize);
+      observer.observe(container);
+
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      container.addEventListener("pointerleave", onPointerLeave);
+
+      resize();
+      drawFrame();
+
+      if (!prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+
+      // Limpieza al navegar con Astro View Transitions
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          cancelAnimationFrame(animationFrameId);
+          observer.disconnect();
+          window.removeEventListener("pointermove", onPointerMove);
+          container.removeEventListener("pointerleave", onPointerLeave);
+        },
+        { once: true }
+      );
+    });
+  }
+
+  // Compatible con carga normal y con <ClientRouter /> de Astro
+  document.addEventListener("astro:page-load", initLandscapes);
+</script>

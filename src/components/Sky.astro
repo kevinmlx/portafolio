@@ -1,0 +1,325 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+
+const seeded = (seed: number) => () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+
+const rand = seeded(73);
+
+const stars = Array.from({ length: 120 }, (_, i) => ({
+  x: Number((30 + rand() * 1540).toFixed(1)),
+  y: Number((20 + rand() * 820).toFixed(1)),
+  r: Number((0.5 + rand() * 1.6).toFixed(2)),
+  o: Number((0.2 + rand() * 0.7).toFixed(2)),
+  dur: Number((4 + rand() * 8).toFixed(1)),
+  delay: Number((-rand() * 8).toFixed(1)),
+  sparkle: i % 19 === 0,
+}));
+
+const constellations = [
+  {
+    name: 'Casiopea',
+    points: [
+      [220, 120],
+      [300, 80],
+      [370, 150],
+      [440, 95],
+      [510, 160],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ],
+    label: [360, 210],
+    anchor: [370, 150],
+  },
+  {
+    name: 'Orión',
+    points: [
+      [650, 180],
+      [735, 160],
+      [685, 250],
+      [715, 260],
+      [745, 270],
+      [770, 360],
+      [690, 370],
+    ],
+    lines: [
+      [0, 2],
+      [1, 4],
+      [2, 3],
+      [3, 4],
+      [2, 6],
+      [4, 5],
+    ],
+    label: [660, 420],
+    anchor: [715, 260],
+  },
+  {
+    name: 'Lira',
+    points: [
+      [1260, 110],
+      [1320, 160],
+      [1290, 230],
+      [1230, 180],
+      [1250, 130],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 0],
+    ],
+    label: [1270, 280],
+    anchor: [1290, 230],
+  },
+];
+
+const clouds = [
+  'M80,700 C220,680 300,720 440,700 S700,680 820,700',
+  'M900,610 C1040,590 1120,630 1260,610 S1480,590 1560,620',
+  'M180,790 C320,770 400,810 540,790 S780,770 900,790',
+];
+
+const birdPath = 'M-14,2 C-9,-5 -4,-6 0,0 C4,-6 9,-5 14,2';
+
+const birds = [
+  { x: 180, y: 190, scale: 0.9, dur: 44, delay: -6 },
+  { x: 520, y: 120, scale: 0.65, dur: 58, delay: -22 },
+  { x: 860, y: 240, scale: 0.8, dur: 50, delay: -31 },
+  { x: 1180, y: 150, scale: 0.7, dur: 62, delay: -12 },
+  { x: 1420, y: 300, scale: 0.55, dur: 47, delay: -39 },
+];
+
+const pollen = Array.from({ length: 15 }, () => ({
+  x: Number((100 + rand() * 1400).toFixed(1)),
+  y: Number((100 + rand() * 650).toFixed(1)),
+  r: Number((1.5 + rand() * 1.4).toFixed(2)),
+  dur: Number((9 + rand() * 10).toFixed(1)),
+  delay: Number((-rand() * 10).toFixed(1)),
+  dx: Number(((rand() * 2 - 1) * 12).toFixed(1)),
+  dy: Number(((rand() * 2 - 1) * 10).toFixed(1)),
+}));
+---
+
+<div class:list={['sky', className]} data-sky aria-hidden="true">
+  <svg
+    class="sky-svg"
+    viewBox="0 0 1600 900"
+    preserveAspectRatio="xMidYMid slice"
+    focusable="false"
+  >
+    <g class="sky-orbits" fill="none" stroke="var(--muted)">
+      <ellipse cx="1080" cy="430" rx="360" ry="190" transform="rotate(-14 1080 430)" stroke-width="1"></ellipse>
+      <circle cx="1080" cy="430" r="300" stroke-width="0.7" opacity="0.7"></circle>
+    </g>
+
+    <g class="sky-clouds" fill="none" stroke="var(--ink)" stroke-width="0.8">
+      {clouds.map((d) => <path d={d}></path>)}
+    </g>
+
+    <g
+      class="sky-daylife"
+      fill="none"
+      stroke="var(--ink)"
+      stroke-width="1"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <g class="sky-birds">
+        {birds.map((bird) => (
+          <g transform={`translate(${bird.x} ${bird.y}) scale(${bird.scale})`}>
+            <path
+              class="bird"
+              d={birdPath}
+              style={`--dur:${bird.dur}s;--delay:${bird.delay}s`}
+            />
+          </g>
+        ))}
+      </g>
+      <g class="sky-pollen" fill="none" stroke="var(--ink)" stroke-width="0.9">
+        {pollen.map((mote) => (
+          <circle
+            class="pollen"
+            cx={mote.x}
+            cy={mote.y}
+            r={mote.r}
+            style={`--dur:${mote.dur}s;--delay:${mote.delay}s;--dx:${mote.dx}px;--dy:${mote.dy}px`}
+          />
+        ))}
+      </g>
+    </g>
+
+    <g class="sky-stars">
+      {stars.map((star) =>
+        star.sparkle ? (
+          <path
+            class="star star--sparkle"
+            d={`M${star.x},${star.y - 7} L${star.x + 1},${star.y - 1} L${star.x + 7},${star.y} L${star.x + 1},${star.y + 1} L${star.x},${star.y + 7} L${star.x - 1},${star.y + 1} L${star.x - 7},${star.y} L${star.x - 1},${star.y - 1} Z`}
+            fill="var(--ink)"
+            style={`--o:${star.o};--dur:${star.dur}s;--delay:${star.delay}s`}
+          ></path>
+        ) : (
+          <circle
+            class="star"
+            cx={star.x}
+            cy={star.y}
+            r={star.r}
+            fill="var(--ink)"
+            style={`--o:${star.o};--dur:${star.dur}s;--delay:${star.delay}s`}
+          ></circle>
+        ),
+      )}
+    </g>
+
+    <g class="sky-constellations" fill="none" stroke="var(--ink)" stroke-width="1">
+      {constellations.map((constellation) => (
+        <g class="constellation">
+          {constellation.lines.map(([a, b]) => (
+            <line
+              x1={constellation.points[a][0]}
+              y1={constellation.points[a][1]}
+              x2={constellation.points[b][0]}
+              y2={constellation.points[b][1]}
+            ></line>
+          ))}
+          {constellation.points.map(([x, y]) => (
+            <circle class="constellation-star" cx={x} cy={y} r="2.4" fill="var(--ink)"></circle>
+          ))}
+          <text
+            class="constellation-name"
+            x={constellation.label[0]}
+            y={constellation.label[1]}
+          >{constellation.name}</text>
+        </g>
+      ))}
+
+      {constellations.map((constellation) => (
+        <line
+          class="constellation-thread"
+          data-thread
+          data-x={constellation.anchor[0]}
+          data-y={constellation.anchor[1]}
+          x1={constellation.anchor[0]}
+          y1={constellation.anchor[1]}
+          x2={constellation.anchor[0]}
+          y2={constellation.anchor[1]}
+        ></line>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  function initSky() {
+    document.querySelectorAll<HTMLElement>('[data-sky]').forEach((sky) => {
+      if (sky.dataset.ready === 'true') return;
+      sky.dataset.ready = 'true';
+
+      const hero = sky.closest('.hero');
+      const svg = sky.querySelector<SVGSVGElement>('.sky-svg');
+      const threads = Array.from(sky.querySelectorAll<SVGLineElement>('[data-thread]'));
+
+      if (!hero || !svg || !threads.length) return;
+
+      threads.forEach((thread) => {
+        thread.setAttribute('x1', thread.dataset.x ?? '0');
+        thread.setAttribute('y1', thread.dataset.y ?? '0');
+      });
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+
+      let px = 0;
+      let py = 0;
+      let tx = 0;
+      let ty = 0;
+      let frame = 0;
+
+      const tick = () => {
+        if (hero.classList.contains('is-celestial-paused')) {
+          frame = 0;
+          return;
+        }
+
+        px += (tx - px) * 0.08;
+        py += (ty - py) * 0.08;
+        sky.style.setProperty('--sky-px', px.toFixed(3));
+        sky.style.setProperty('--sky-py', py.toFixed(3));
+
+        const settled =
+          Math.abs(tx - px) < 0.002 && Math.abs(ty - py) < 0.002;
+
+        if (settled) {
+          px = tx;
+          py = ty;
+          sky.style.setProperty('--sky-px', px.toFixed(3));
+          sky.style.setProperty('--sky-py', py.toFixed(3));
+          frame = 0;
+          return;
+        }
+
+        frame = window.requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (frame) return;
+        frame = window.requestAnimationFrame(tick);
+      };
+
+      const mapToViewBox = (clientX: number, clientY: number) => {
+        const rect = svg.getBoundingClientRect();
+        const scale = Math.max(rect.width / 1600, rect.height / 900);
+        const offsetX = (rect.width - 1600 * scale) / 2;
+        const offsetY = (rect.height - 900 * scale) / 2;
+
+        return {
+          x: (clientX - rect.left - offsetX) / scale,
+          y: (clientY - rect.top - offsetY) / scale,
+        };
+      };
+
+      hero.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        if (hero.classList.contains('is-celestial-paused')) return;
+
+        const point = mapToViewBox(event.clientX, event.clientY);
+
+        threads.forEach((thread) => {
+          thread.setAttribute('x2', point.x.toFixed(1));
+          thread.setAttribute('y2', point.y.toFixed(1));
+        });
+
+        const rect = sky.getBoundingClientRect();
+        tx = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        ty = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+        sky.classList.add('is-cursor');
+        start();
+      });
+
+      hero.addEventListener('pointerleave', () => {
+        sky.classList.remove('is-cursor');
+        threads.forEach((thread) => {
+          thread.setAttribute('x2', thread.dataset.x ?? '0');
+          thread.setAttribute('y2', thread.dataset.y ?? '0');
+        });
+        tx = 0;
+        ty = 0;
+        start();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSky);
+
+  if (document.readyState !== 'loading') initSky();
+</script>

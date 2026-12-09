@@ -1,0 +1,593 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+
+const rayCount = 12;
+const rays = Array.from({ length: rayCount }, (_, i) => {
+  const baseAngle = (360 / rayCount) * i;
+  const angle = baseAngle + ((i % 3) - 1) * 1.1;
+  const long = i % 2 === 0;
+  const tip = long ? 330 : 294;
+  const base = 16 + (i % 3) * 1.5;
+  const path = `M-${base},-132 C-${base + 34},-162 -${base - 10},-188 -24,-218 C-48,-250 -2,-268 -18,-294 C-10,-306 0,-314 0,-${tip} C4,-${tip - 8} 18,-${tip - 22} 14,-294 C2,-268 48,-250 32,-218 C16,-188 ${base + 34},-162 ${base},-132 Z`;
+
+  return {
+    angle,
+    path,
+    long,
+    delay: (i * 0.43).toFixed(2),
+    dur: (5.4 + (i % 5) * 0.55).toFixed(2),
+  };
+});
+
+const flareLines = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  return {
+    x1: 400 + Math.cos(a) * 160,
+    y1: 400 + Math.sin(a) * 160,
+    x2: 400 + Math.cos(a) * 235,
+    y2: 400 + Math.sin(a) * 235,
+  };
+});
+---
+
+<div class:list={['sun-stage', className]} data-sun>
+  <button class="sun-button" type="button" data-sun-button aria-label="Cambiar la luz del cielo">
+    <svg
+      class="sun-svg"
+      viewBox="70 70 660 660"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="sun-disc" cx="50%" cy="46%" r="54%">
+          <stop offset="0" stop-color="var(--sun-core)"></stop>
+          <stop offset="0.42" stop-color="var(--sun-core)"></stop>
+          <stop offset="0.72" stop-color="var(--sun-mid)"></stop>
+          <stop offset="1" stop-color="var(--sun-deep)"></stop>
+        </radialGradient>
+        <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="var(--sun-mid)" stop-opacity="0.42"></stop>
+          <stop offset="0.62" stop-color="var(--sun-mid)" stop-opacity="0.12"></stop>
+          <stop offset="1" stop-color="var(--sun-mid)" stop-opacity="0"></stop>
+        </radialGradient>
+        <radialGradient id="moon-disc" cx="46%" cy="42%" r="56%">
+          <stop offset="0" stop-color="var(--moon-core)"></stop>
+          <stop offset="0.62" stop-color="var(--moon-mid)"></stop>
+          <stop offset="1" stop-color="var(--moon-deep)"></stop>
+        </radialGradient>
+        <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="var(--moon-mid)" stop-opacity="0.34"></stop>
+          <stop offset="0.62" stop-color="var(--moon-mid)" stop-opacity="0.1"></stop>
+          <stop offset="1" stop-color="var(--moon-mid)" stop-opacity="0"></stop>
+        </radialGradient>
+        <pattern
+          id="moon-hatch"
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-24)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="8"
+            stroke="var(--moon-line)"
+            stroke-width="0.5"
+            opacity="0.18"></line>
+        </pattern>
+        <clipPath id="moon-clip">
+          <circle cx="400" cy="400" r="150"></circle>
+        </clipPath>
+        <mask id="moon-phase-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+          <rect width="800" height="800" fill="white"></rect>
+          <circle cx="400" cy="400" r="160" fill="black" transform="translate(40 -24)"></circle>
+        </mask>
+      </defs>
+
+      <g class="sun-glow-wrap">
+        <circle class="sun-glow" cx="400" cy="400" r="360" fill="url(#sun-glow)"></circle>
+      </g>
+      <g class="moon-glow-wrap">
+        <circle class="moon-glow" cx="400" cy="400" r="360" fill="url(#moon-glow)"></circle>
+      </g>
+
+      <g class="sun-rays">
+        {rays.map((ray) => (
+          <g transform={`translate(400 400) rotate(${ray.angle})`}>
+            <g
+              class="ray-sway"
+              style={`--delay:${ray.delay}s;--dur:${ray.dur}s`}
+              transform={ray.long ? undefined : 'scale(1 .88)'}
+            >
+              <path d={ray.path} fill="var(--sun-mid)"></path>
+              <path
+                d={ray.path}
+                fill="none"
+                stroke="var(--sun-line)"
+                stroke-width="3.1"
+                stroke-linejoin="round"
+              ></path>
+            </g>
+          </g>
+        ))}
+      </g>
+
+      <g class="sun-body">
+        <circle cx="400" cy="400" r="151" fill="url(#sun-disc)"></circle>
+        <circle
+          cx="400"
+          cy="400"
+          r="151"
+          fill="none"
+          stroke="var(--sun-line)"
+          stroke-width="4.2"
+        ></circle>
+        <circle
+          cx="400"
+          cy="400"
+          r="133"
+          fill="none"
+          stroke="var(--sun-line)"
+          stroke-width="1.5"
+          opacity="0.5"
+        ></circle>
+      </g>
+
+      <g class="moon-body" mask="url(#moon-phase-mask)">
+        <circle cx="400" cy="400" r="150" fill="url(#moon-disc)"></circle>
+        <circle
+          cx="400"
+          cy="400"
+          r="150"
+          fill="url(#moon-hatch)"
+          clip-path="url(#moon-clip)"
+          opacity="0.45"
+        ></circle>
+        <g clip-path="url(#moon-clip)" fill="var(--moon-crater)" opacity="0.42">
+          <circle cx="285" cy="470" r="7"></circle>
+          <circle cx="300" cy="482" r="5"></circle>
+          <circle cx="315" cy="490" r="4.5"></circle>
+          <circle cx="290" cy="452" r="5"></circle>
+          <circle cx="306" cy="470" r="3"></circle>
+        </g>
+        <g
+          clip-path="url(#moon-clip)"
+          fill="none"
+          stroke="var(--moon-line)"
+          stroke-width="0.9"
+          opacity="0.22"
+        >
+          <circle cx="285" cy="470" r="7"></circle>
+          <circle cx="300" cy="482" r="5"></circle>
+          <circle cx="315" cy="490" r="4.5"></circle>
+          <circle cx="290" cy="452" r="5"></circle>
+          <circle cx="306" cy="470" r="3"></circle>
+        </g>
+        <circle
+          cx="400"
+          cy="400"
+          r="150"
+          fill="none"
+          stroke="var(--moon-line)"
+          stroke-width="3.4"
+        ></circle>
+        <circle
+          cx="400"
+          cy="400"
+          r="133"
+          fill="none"
+          stroke="var(--moon-line)"
+          stroke-width="1"
+          opacity="0.35"
+        ></circle>
+      </g>
+      <circle
+        class="moon-cut"
+        cx="400"
+        cy="400"
+        r="160"
+        fill="none"
+        stroke="var(--moon-line)"
+        stroke-width="2.2"
+        clip-path="url(#moon-clip)"
+        transform="translate(40 -24)"
+      ></circle>
+
+      <g class="moon-orbits" fill="none" stroke="var(--muted)">
+        <circle
+          cx="400"
+          cy="400"
+          r="210"
+          stroke-width="0.9"
+          stroke-dasharray="1 7"
+          opacity="0.8"
+        ></circle>
+        <ellipse
+          cx="400"
+          cy="400"
+          rx="248"
+          ry="150"
+          transform="rotate(-18 400 400)"
+          stroke-width="0.8"
+          opacity="0.5"
+        ></ellipse>
+        <ellipse
+          cx="400"
+          cy="400"
+          rx="286"
+          ry="190"
+          transform="rotate(12 400 400)"
+          stroke-width="0.7"
+          opacity="0.3"
+        ></ellipse>
+      </g>
+
+      <g class="sun-hand" data-sun-hand transform="rotate(0 400 400)">
+        <g class="clock-orbit">
+          <circle
+            cx="400"
+            cy="190"
+            r="4"
+            fill="var(--moon-core)"
+            stroke="var(--moon-line)"
+            stroke-width="1.2"></circle>
+          <circle
+            cx="400"
+            cy="190"
+            r="8"
+            fill="none"
+            stroke="var(--moon-line)"
+            stroke-width="0.7"
+            opacity="0.5"></circle>
+        </g>
+      </g>
+
+      <g class="sun-flare" aria-hidden="true">
+        <circle
+          cx="400"
+          cy="400"
+          r="170"
+          fill="none"
+          stroke="var(--flare-color)"
+          stroke-width="3"
+          opacity="0.85"></circle>
+        <circle
+          cx="400"
+          cy="400"
+          r="205"
+          fill="none"
+          stroke="var(--flare-color)"
+          stroke-width="1.8"
+          opacity="0.55"></circle>
+        <g stroke="var(--flare-color)" stroke-width="2.8" stroke-linecap="round">
+          {flareLines.map((line) => (
+            <line x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2}></line>
+          ))}
+        </g>
+      </g>
+
+      <circle class="focus-ring focus-ring--moon" cx="400" cy="400" r="286"></circle>
+    </svg>
+  </button>
+
+  <div class="sun-readout">
+    <p class="sun-time">
+      <time data-sun-time>--:--</time>
+      <span class="sun-readout-sep" aria-hidden="true">/</span>
+      <span data-sun-phase>día</span>
+    </p>
+    <button class="sun-reset" type="button" data-sun-reset>volver a ahora</button>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-sun-live></p>
+</div>
+
+<script>
+  type Phase = 'dawn' | 'day' | 'dusk' | 'night';
+
+  const PHASES: Phase[] = ['dawn', 'day', 'dusk', 'night'];
+  const LABELS: Record<Phase, string> = {
+    dawn: 'amanecer',
+    day: 'día',
+    dusk: 'atardecer',
+    night: 'noche',
+  };
+
+  const CELESTIAL: Record<Phase, 'sun' | 'moon'> = {
+    dawn: 'sun',
+    day: 'sun',
+    dusk: 'sun',
+    night: 'moon',
+  };
+
+  const WIPE_MS = 1450;
+  const WIPE_FADE = 700;
+
+  const isPhase = (value: string | null): value is Phase =>
+    value !== null && PHASES.includes(value as Phase);
+
+  const phaseForHour = (hour: number): Phase => {
+    if (hour >= 5 && hour < 8) return 'dawn';
+    if (hour >= 8 && hour < 17) return 'day';
+    if (hour >= 17 && hour < 20) return 'dusk';
+    return 'night';
+  };
+
+  function initSun() {
+    document.querySelectorAll<HTMLElement>('[data-sun]').forEach((stage) => {
+      if (stage.dataset.ready === 'true') return;
+      stage.dataset.ready = 'true';
+
+      const button = stage.querySelector<HTMLButtonElement>('[data-sun-button]');
+      const hand = stage.querySelector<SVGGElement>('[data-sun-hand]');
+      const timeEl = stage.querySelector<HTMLElement>('[data-sun-time]');
+      const phaseEl = stage.querySelector<HTMLElement>('[data-sun-phase]');
+      const reset = stage.querySelector<HTMLButtonElement>('[data-sun-reset]');
+      const live = stage.querySelector<HTMLElement>('[data-sun-live]');
+
+      if (!button || !hand || !timeEl || !phaseEl || !reset || !live) return;
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const forced = new URLSearchParams(location.search).get('phase');
+      const hero = stage.closest('.hero') as HTMLElement | null;
+      const wipe = document.querySelector<HTMLElement>('[data-phase-wipe]');
+
+      let manual: Phase | null = isPhase(forced) ? forced : null;
+      let frame = 0;
+      let timer = 0;
+      let scrollFrame = 0;
+      let paused = false;
+      let transitioning = false;
+      let hasMounted = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let targetX = 0;
+      let targetY = 0;
+
+      const setThemeColor = () => {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        const paper = getComputedStyle(document.documentElement)
+          .getPropertyValue('--paper')
+          .trim();
+        if (paper) meta.setAttribute('content', paper);
+      };
+
+      const setReadout = (phase: Phase, isManual: boolean) => {
+        phaseEl.textContent = LABELS[phase];
+        button.setAttribute(
+          'aria-label',
+          `Cambiar la luz del cielo. Ahora: ${LABELS[phase]}.`,
+        );
+        reset.classList.toggle('is-visible', isManual);
+        setThemeColor();
+      };
+
+      const setCelestial = (phase: Phase) => {
+        document.documentElement.dataset.celestial = CELESTIAL[phase];
+      };
+
+      const startWipe = (phase: Phase) => {
+        if (!wipe || !hero) return;
+
+        const heroRect = hero.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        const x =
+          ((buttonRect.left + buttonRect.width / 2 - heroRect.left) /
+            Math.max(heroRect.width, 1)) *
+          100;
+        const y =
+          ((buttonRect.top + buttonRect.height / 2 - heroRect.top) /
+            Math.max(heroRect.height, 1)) *
+          100;
+
+        wipe.style.setProperty('--wipe-x', `${x.toFixed(2)}%`);
+        wipe.style.setProperty('--wipe-y', `${y.toFixed(2)}%`);
+        wipe.dataset.wipePhase = phase;
+        wipe.classList.remove('is-active', 'is-covered', 'is-out');
+        void wipe.offsetWidth;
+        wipe.classList.add('is-active');
+      };
+
+      const setPhase = (phase: Phase, isManual: boolean, animate: boolean) => {
+        const root = document.documentElement;
+        const current = root.dataset.phase;
+
+        if (current === phase) {
+          setCelestial(phase);
+          setReadout(phase, isManual);
+          return;
+        }
+
+        if (!animate || reduce || !hasMounted || !wipe || !hero) {
+          setCelestial(phase);
+          root.dataset.phase = phase;
+          setReadout(phase, isManual);
+          return;
+        }
+
+        if (transitioning) return;
+        transitioning = true;
+        setCelestial(phase);
+        startWipe(phase);
+
+        window.setTimeout(() => {
+          root.dataset.phase = phase;
+          setReadout(phase, isManual);
+
+          if (wipe) {
+            wipe.classList.add('is-covered');
+            wipe.classList.remove('is-active');
+            wipe.classList.add('is-out');
+          }
+
+          window.setTimeout(() => {
+            wipe?.classList.remove('is-covered', 'is-out');
+            transitioning = false;
+          }, WIPE_FADE);
+        }, WIPE_MS);
+      };
+
+      const update = () => {
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const realPhase = phaseForHour(hours);
+        const shownPhase = manual ?? realPhase;
+        const root = document.documentElement;
+
+        if (!hasMounted) {
+          setPhase(shownPhase, manual !== null, false);
+          hasMounted = true;
+        } else if (root.dataset.phase !== shownPhase) {
+          const isAuto = manual === null;
+          setPhase(shownPhase, manual !== null, true);
+          if (isAuto) live.textContent = `Luz: ${LABELS[shownPhase]}.`;
+        } else {
+          setReadout(shownPhase, manual !== null);
+        }
+
+        timeEl.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+
+        const angle = (((hours % 12) + minutes / 60) / 12) * 360;
+        hand.setAttribute('transform', `rotate(${angle} 400 400)`);
+
+        const dayProgress = Math.min(1, Math.max(0, (hours - 6) / 12));
+        const sunY = (Math.sin(dayProgress * Math.PI) * -10 + 10).toFixed(2);
+        stage.style.setProperty('--sun-y', `${sunY}px`);
+      };
+
+      const flare = () => {
+        if (reduce) return;
+        stage.classList.remove('is-flaring');
+        void stage.offsetWidth;
+        stage.classList.add('is-flaring');
+        window.setTimeout(() => stage.classList.remove('is-flaring'), 950);
+      };
+
+      const next = () => {
+        if (transitioning) return;
+        const current = manual ?? phaseForHour(new Date().getHours());
+        const index = PHASES.indexOf(current);
+        manual = PHASES[(index + 1) % PHASES.length];
+        flare();
+        update();
+        live.textContent = `Luz: ${LABELS[manual ?? current]}.`;
+      };
+
+      const setPaused = (value: boolean) => {
+        paused = value;
+        stage.classList.toggle('is-paused', paused);
+        hero?.classList.toggle('is-celestial-paused', paused);
+
+        if (paused) {
+          window.cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      const tick = () => {
+        pointerX += (targetX - pointerX) * 0.08;
+        pointerY += (targetY - pointerY) * 0.08;
+        stage.style.setProperty('--pointer-x', pointerX.toFixed(3));
+        stage.style.setProperty('--pointer-y', pointerY.toFixed(3));
+
+        const settled =
+          Math.abs(targetX - pointerX) < 0.002 &&
+          Math.abs(targetY - pointerY) < 0.002;
+
+        if (settled) {
+          pointerX = targetX;
+          pointerY = targetY;
+          stage.style.setProperty('--pointer-x', pointerX.toFixed(3));
+          stage.style.setProperty('--pointer-y', pointerY.toFixed(3));
+          frame = 0;
+          return;
+        }
+
+        frame = window.requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (reduce || paused || frame) return;
+        frame = window.requestAnimationFrame(tick);
+      };
+
+      const syncVisibility = () => {
+        if (reduce) return;
+
+        const stageRect = stage.getBoundingClientRect();
+        const sheetRect = document.querySelector('.sheet')?.getBoundingClientRect();
+        const covered =
+          !!sheetRect &&
+          sheetRect.top <= stageRect.bottom &&
+          sheetRect.bottom > stageRect.top;
+        const offscreen =
+          stageRect.bottom <= 0 || stageRect.top >= window.innerHeight;
+
+        setPaused(document.hidden || covered || offscreen);
+      };
+
+      const requestVisibilitySync = () => {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = 0;
+          syncVisibility();
+        });
+      };
+
+      button.addEventListener('click', next);
+
+      reset.addEventListener('click', () => {
+        if (transitioning) return;
+        manual = null;
+        update();
+        live.textContent = 'Luz según la hora local.';
+        button.focus();
+      });
+
+      if (!reduce) {
+        stage.addEventListener('pointermove', (event) => {
+          if (event.pointerType === 'touch') return;
+          const rect = stage.getBoundingClientRect();
+          targetX = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          targetY = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+          start();
+        });
+
+        stage.addEventListener('pointerleave', () => {
+          targetX = 0;
+          targetY = 0;
+          start();
+        });
+
+        window.addEventListener('scroll', requestVisibilitySync, { passive: true });
+        document.addEventListener('visibilitychange', requestVisibilitySync);
+        syncVisibility();
+      }
+
+      update();
+      timer = window.setInterval(update, 30_000);
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          window.clearInterval(timer);
+          window.cancelAnimationFrame(frame);
+          window.cancelAnimationFrame(scrollFrame);
+          window.removeEventListener('scroll', requestVisibilitySync);
+          document.removeEventListener('visibilitychange', requestVisibilitySync);
+        },
+        { once: true },
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSun);
+
+  if (document.readyState !== 'loading') initSun();
+</script>

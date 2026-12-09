@@ -1,46 +1,36 @@
-# Astro Starter Kit: Basics
+# kev.dev
+
+Portafolio personal de Kevin Martinez: un archivo de proyectos, experimentos y las cosas que lo mantienen curioso.
+
+## Desarrollo
+
+Requiere Node 22.23.4 o superior.
 
 ```sh
-bun create astro@latest -- --template basics
+npm ci
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+El sitio queda en `http://localhost:4321/`.
 
-## 🚀 Project Structure
+## Build
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npm run preview
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## GitHub Pages
 
-## 🧞 Commands
+El deploy corre con `.github/workflows/deploy.yml` usando la acción oficial de Astro.
 
-All commands are run from the root of the project, from a terminal:
+1. Creá el repositorio en GitHub y pusheá la rama `main` o `master`.
+2. En **Settings → Pages → Build and deployment**, elegí **GitHub Actions** como source.
+3. El workflow construye y publica el sitio en cada push, o manualmente desde la pestaña **Actions**.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
+`astro.config.mjs` toma `site` y `base` de `GITHUB_REPOSITORY` durante el build:
 
-## 👀 Want to learn more?
+- repositorio `<usuario>/<repo>` → `https://<usuario>.github.io/<repo>/`
+- repositorio `<usuario>/<usuario>.github.io` → `https://<usuario>.github.io/`
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+En local usa `site: http://localhost:4321` y `base: /`. El favicon respeta `BASE_URL`, así que funciona igual en la raíz y en un project site.

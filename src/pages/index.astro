@@ -1,11 +1,138 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Header from '../components/header.astro';
+import Sky from '../components/Sky.astro';
+import Sun from '../components/Sun.astro';
+import WorkCard from '../components/WorkCard.astro';
+import MeAlmanac from '../components/MeAlmanac.astro';
+import { SITE } from '../consts';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const workLeft = [
+  {
+    index: 1,
+    aspect: '4 / 5',
+    width: '78%',
+    align: 'start' as const,
+    tech: ['Astro', 'TypeScript', 'Tailwind CSS'],
+  },
+  {
+    index: 2,
+    aspect: '1 / 1',
+    width: '64%',
+    align: 'end' as const,
+    tech: ['JavaScript', 'HTML', 'CSS'],
+  },
+  {
+    index: 3,
+    aspect: '4 / 3',
+    width: '72%',
+    align: 'start' as const,
+    tech: ['Astro', 'Vite', 'Git'],
+  },
+];
+
+const workRight = [
+  {
+    index: 4,
+    aspect: '3 / 2',
+    width: '100%',
+    align: 'start' as const,
+    tech: ['TypeScript', 'Node.js', 'Tailwind CSS'],
+  },
+  {
+    index: 5,
+    aspect: '4 / 3',
+    width: '86%',
+    align: 'end' as const,
+    tech: ['JavaScript', 'SVG', 'CSS'],
+  },
+  {
+    index: 6,
+    aspect: '4 / 3',
+    width: '100%',
+    align: 'start' as const,
+    tech: ['Astro', 'TypeScript', 'Vite'],
+  },
+];
+
 ---
 
 <Layout>
-	<Welcome />
+  <main>
+    <section id="landing" class="hero">
+      <Sky />
+      <div class="phase-wipe" data-phase-wipe aria-hidden="true"></div>
+      <Header />
+
+      <div class="hero-main">
+        <div class="hero-copy">
+          <h1 class="hero-title">hola, soy<br />kevin</h1>
+          <p class="hero-lede">
+            Un archivo personal de proyectos, experimentos y cosas que me
+            mantienen curioso.
+          </p>
+          <div class="hero-actions">
+            <a class="hero-action" href="#work">ver work</a>
+            <a class="hero-action" href={`mailto:${SITE.EMAIL}`}>escríbeme</a>
+          </div>
+        </div>
+
+        <Sun />
+      </div>
+
+      <div class="hero-bar">
+        <span>portafolio, 2026</span>
+        <span class="hero-hint">toca el sol o la luna</span>
+      </div>
+    </section>
+
+    <div class="sheet">
+      <div class="sheet-inner">
+        <section id="work" class="work" aria-labelledby="work-title">
+          <div class="section-head">
+            <h2 class="section-title" id="work-title">work</h2>
+            <p class="section-copy">
+              Los ejemplos llegan pronto. Mientras tanto, pasá por
+              <a href="#me">me</a>.
+            </p>
+          </div>
+
+          <div class="work-grid">
+            <div class="work-col">
+              {workLeft.map((slot) => (
+                <WorkCard
+                  index={slot.index}
+                  aspect={slot.aspect}
+                  width={slot.width}
+                  align={slot.align}
+                  tech={slot.tech}
+                />
+              ))}
+            </div>
+            <div class="work-col work-col--offset">
+              {workRight.map((slot) => (
+                <WorkCard
+                  index={slot.index}
+                  aspect={slot.aspect}
+                  width={slot.width}
+                  align={slot.align}
+                  tech={slot.tech}
+                />
+              ))}
+            </div>
+          </div>
+
+        </section>
+
+        <MeAlmanac />
+
+        <footer class="footer" role="contentinfo">
+          <p>© 2026 kevin martinez</p>
+          <div class="footer-links">
+            <a href="#landing">volver arriba</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </main>
 </Layout>
