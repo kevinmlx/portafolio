@@ -64,6 +64,49 @@ const constellations = [
     anchor: [715, 260],
   },
   {
+    name: 'Cisne',
+    points: [
+      [700, 50],
+      [725, 115],
+      [650, 85],
+      [800, 85],
+      [725, 190],
+      [760, 250],
+    ],
+    lines: [
+      [0, 1],
+      [2, 1],
+      [1, 3],
+      [1, 4],
+      [4, 5],
+    ],
+    label: [700, 300],
+    anchor: [725, 115],
+  },
+  {
+    name: 'Osa Mayor',
+    points: [
+      [850, 70],
+      [910, 50],
+      [950, 90],
+      [1000, 80],
+      [1020, 130],
+      [970, 170],
+      [915, 140],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 2],
+    ],
+    label: [900, 220],
+    anchor: [950, 90],
+  },
+  {
     name: 'Lira',
     points: [
       [1260, 110],
@@ -184,6 +227,19 @@ const pollen = Array.from({ length: 15 }, () => ({
     <g class="sky-constellations" fill="none" stroke="var(--ink)" stroke-width="1">
       {constellations.map((constellation) => (
         <g class="constellation">
+          <g class="constellation-hit">
+            {constellation.lines.map(([a, b]) => (
+              <line
+                x1={constellation.points[a][0]}
+                y1={constellation.points[a][1]}
+                x2={constellation.points[b][0]}
+                y2={constellation.points[b][1]}
+              ></line>
+            ))}
+            {constellation.points.map(([x, y]) => (
+              <circle cx={x} cy={y} r="18"></circle>
+            ))}
+          </g>
           {constellation.lines.map(([a, b]) => (
             <line
               x1={constellation.points[a][0]}
@@ -216,6 +272,14 @@ const pollen = Array.from({ length: 15 }, () => ({
         ></line>
       ))}
     </g>
+
+    <text
+      class="constellation-readout"
+      x="800"
+      y="82"
+      text-anchor="middle"
+      data-constellation-readout
+    ></text>
   </svg>
 </div>
 
@@ -228,12 +292,38 @@ const pollen = Array.from({ length: 15 }, () => ({
       const hero = sky.closest('.hero');
       const svg = sky.querySelector<SVGSVGElement>('.sky-svg');
       const threads = Array.from(sky.querySelectorAll<SVGLineElement>('[data-thread]'));
+      const readout = sky.querySelector<SVGTextElement>('[data-constellation-readout]');
 
       if (!hero || !svg || !threads.length) return;
 
       threads.forEach((thread) => {
         thread.setAttribute('x1', thread.dataset.x ?? '0');
         thread.setAttribute('y1', thread.dataset.y ?? '0');
+      });
+
+      const constellationEls = Array.from(
+        sky.querySelectorAll<SVGGElement>('.constellation'),
+      );
+
+      sky.addEventListener('click', (event) => {
+        const target = (event.target as Element | null)?.closest<SVGGElement>(
+          '.constellation',
+        );
+        if (!target) return;
+
+        const wasActive = target.classList.contains('is-active');
+        constellationEls.forEach((constellation) => {
+          constellation.classList.remove('is-active');
+        });
+        if (!wasActive) target.classList.add('is-active');
+
+        if (readout) {
+          const name = wasActive
+            ? ''
+            : (target.querySelector('.constellation-name')?.textContent ?? '');
+          readout.textContent = name;
+          readout.classList.toggle('is-visible', Boolean(name));
+        }
       });
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

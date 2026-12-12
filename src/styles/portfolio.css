@@ -281,7 +281,7 @@ svg {
 }
 
 .sky-constellations {
-  opacity: 0.06;
+  opacity: 0.32;
   transition: opacity 3.2s var(--ease);
 }
 
@@ -295,22 +295,56 @@ svg {
   transition: opacity 0.3s var(--ease);
 }
 
+.constellation-hit line {
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+}
+
+.constellation-hit circle {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
 .sky-constellations .constellation:hover line,
-.sky-constellations .constellation:hover circle {
+.sky-constellations .constellation:hover circle,
+.sky-constellations .constellation.is-active line,
+.sky-constellations .constellation.is-active circle {
   opacity: 1;
 }
 
 .constellation-name {
   fill: var(--ink);
-  stroke: none;
+  stroke: var(--paper);
+  stroke-width: 2.5px;
+  paint-order: stroke;
   font-family: var(--mono);
   font-size: 12px;
   opacity: 0;
   transition: opacity 0.3s var(--ease);
 }
 
-.constellation:hover .constellation-name {
-  opacity: 0.8;
+.constellation:hover .constellation-name,
+.constellation.is-active .constellation-name {
+  opacity: 0.9;
+}
+
+.constellation-readout {
+  display: none;
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-family: var(--mono);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.constellation-readout.is-visible {
+  opacity: 0.9;
 }
 
 .constellation-thread {
@@ -326,18 +360,33 @@ svg {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .constellation-thread,
-  .constellation-name {
+  .constellation-thread {
     display: none;
   }
 }
 
 @media (max-width: 720px) {
   .sky-orbits,
-  .sky-constellations,
   .sky-birds > g:nth-child(n + 4),
   .sky-pollen .pollen:nth-child(n + 9) {
     display: none;
+  }
+
+  .constellation-name {
+    display: none;
+  }
+
+  .constellation-readout {
+    display: inline;
+  }
+
+  .hero-main {
+    pointer-events: none;
+  }
+
+  .hero-main a,
+  .hero-main button {
+    pointer-events: auto;
   }
 }
 
@@ -384,11 +433,11 @@ svg {
 }
 
 :root[data-phase="dawn"] .sky-constellations {
-  opacity: 0.12;
+  opacity: 0.45;
 }
 
 :root[data-phase="dusk"] .sky-constellations {
-  opacity: 0.35;
+  opacity: 0.62;
 }
 
 :root[data-phase="night"] .sky-constellations {
