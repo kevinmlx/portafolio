@@ -20,6 +20,18 @@ npm run build
 npm run preview
 ```
 
+## Estilos
+
+Tailwind v4 está configurado para componentes nuevos. Los tokens de `@theme` apuntan a las variables de `portfolio.css`, así que las utilidades respetan las fases del sitio:
+
+```html
+<section class="bg-paper text-ink font-serif p-gutter gap-col">
+```
+
+Disponibles: `paper`, `paper-2`, `ink`, `muted`, `rule`, `focus`, `sheet`, `sheet-2`, `sheet-ink`, `sheet-muted`, `sheet-muted-strong`, `sheet-rule`; `font-serif`, `font-mono`, `font-display`, `font-body`, `font-outlier`; `p-gutter`, `p-step`, `gap-col`.
+
+El hero, el cielo, el sol y el almanaque de `me` siguen en CSS propio porque son SVG animado, estados por fase, pseudo-elementos y `prefers-reduced-motion`.
+
 ## GitHub Pages
 
 El deploy corre con `.github/workflows/deploy.yml` usando la acción oficial de Astro.

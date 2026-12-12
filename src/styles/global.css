@@ -8,4 +8,26 @@
   --font-geist: "Geist", sans-serif;
   --font-geist-mono: "Geist Mono", monospace;
   --font-merriweather: "Merriweather", serif;
+  --font-serif: var(--serif);
+  --font-mono: var(--mono);
+  --font-display: var(--serif);
+  --font-body: var(--serif);
+  --font-outlier: var(--mono);
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-focus: var(--focus);
+  --color-sheet: var(--sheet-paper);
+  --color-sheet-2: var(--sheet-paper-2);
+  --color-sheet-ink: var(--sheet-ink);
+  --color-sheet-muted: var(--sheet-muted);
+  --color-sheet-muted-strong: var(--sheet-muted-strong);
+  --color-sheet-rule: var(--sheet-rule);
+
+  --spacing-gutter: var(--gutter);
+  --spacing-step: var(--step);
+  --spacing-col: var(--col-gap);
 }
