@@ -5,53 +5,53 @@ import Sky from '../components/Sky.astro';
 import Sun from '../components/Sun.astro';
 import WorkCard from '../components/WorkCard.astro';
 import MeAlmanac from '../components/MeAlmanac.astro';
+import nortserver from '../assets/work/nortserver.webp';
+import gestarux from '../assets/work/gestarux.webp';
+import cctxv from '../assets/work/cctxv.webp';
 import { SITE } from '../consts';
 
 const workLeft = [
   {
     index: 1,
-    aspect: '4 / 5',
-    width: '78%',
+    title: 'NortServer',
+    category: 'Facturación DIAN',
+    href: 'https://nortserver.com/',
+    image: nortserver.src,
+    imageAlt: 'Inicio de NortServer: soluciones digitales para tu negocio',
+    description:
+      'Facturación electrónica DIAN y soluciones tecnológicas para empresas en Colombia.',
+    aspect: '16 / 10',
+    width: '100%',
     align: 'start' as const,
-    tech: ['Astro', 'TypeScript', 'Tailwind CSS'],
   },
   {
     index: 2,
-    aspect: '1 / 1',
-    width: '64%',
+    title: 'Gestarux',
+    category: 'ERP y facturación DGII',
+    href: 'https://gestarux.com/',
+    image: gestarux.src,
+    imageAlt: 'Inicio de Gestarux: ERP dominicano con facturación electrónica DGII',
+    description:
+      'ERP dominicano con facturación DGII, POS, inventario, contabilidad y nómina.',
+    aspect: '16 / 10',
+    width: '88%',
     align: 'end' as const,
-    tech: ['JavaScript', 'HTML', 'CSS'],
-  },
-  {
-    index: 3,
-    aspect: '4 / 3',
-    width: '72%',
-    align: 'start' as const,
-    tech: ['Astro', 'Vite', 'Git'],
   },
 ];
 
 const workRight = [
   {
-    index: 4,
+    index: 3,
+    title: 'CCTXV Solution',
+    category: 'Seguridad y CCTV',
+    href: 'https://cctxvcamerasolution.com/',
+    image: cctxv.src,
+    imageAlt: 'Inicio de CCTXV Solution: cámaras de seguridad en Houston',
+    description:
+      'CCTV, alarmas, control de acceso y redes para hogares y negocios en Houston.',
     aspect: '3 / 2',
     width: '100%',
     align: 'start' as const,
-    tech: ['TypeScript', 'Node.js', 'Tailwind CSS'],
-  },
-  {
-    index: 5,
-    aspect: '4 / 3',
-    width: '86%',
-    align: 'end' as const,
-    tech: ['JavaScript', 'SVG', 'CSS'],
-  },
-  {
-    index: 6,
-    aspect: '4 / 3',
-    width: '100%',
-    align: 'start' as const,
-    tech: ['Astro', 'TypeScript', 'Vite'],
   },
 ];
 
@@ -72,7 +72,7 @@ const workRight = [
             mantienen curioso.
           </p>
           <div class="hero-actions">
-            <a class="hero-action" href="#work">ver work</a>
+            <a class="hero-action" href="#trabajo">ver trabajo</a>
             <a class="hero-action" href={`mailto:${SITE.EMAIL}`}>escríbeme</a>
           </div>
         </div>
@@ -88,12 +88,11 @@ const workRight = [
 
     <div class="sheet">
       <div class="sheet-inner">
-        <section id="work" class="work" aria-labelledby="work-title">
+        <section id="trabajo" class="trabajo" aria-labelledby="work-title">
           <div class="section-head">
-            <h2 class="section-title" id="work-title">work</h2>
+            <h2 class="section-title" id="work-title">trabajo</h2>
             <p class="section-copy">
-              Los ejemplos llegan pronto. Mientras tanto, pasá por
-              <a href="#me">me</a>.
+              Tres sitios en producción, hechos con cuidado.
             </p>
           </div>
 
@@ -102,10 +101,15 @@ const workRight = [
               {workLeft.map((slot) => (
                 <WorkCard
                   index={slot.index}
+                  title={slot.title}
+                  category={slot.category}
+                  href={slot.href}
+                  image={slot.image}
+                  imageAlt={slot.imageAlt}
+                  description={slot.description}
                   aspect={slot.aspect}
                   width={slot.width}
                   align={slot.align}
-                  tech={slot.tech}
                 />
               ))}
             </div>
@@ -113,10 +117,15 @@ const workRight = [
               {workRight.map((slot) => (
                 <WorkCard
                   index={slot.index}
+                  title={slot.title}
+                  category={slot.category}
+                  href={slot.href}
+                  image={slot.image}
+                  imageAlt={slot.imageAlt}
+                  description={slot.description}
                   aspect={slot.aspect}
                   width={slot.width}
                   align={slot.align}
-                  tech={slot.tech}
                 />
               ))}
             </div>

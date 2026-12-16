@@ -6,7 +6,7 @@ interface Props {
   href?: string;
   image?: string;
   imageAlt?: string;
-  tech?: string[];
+  description?: string;
   aspect?: string;
   width?: string;
   align?: 'start' | 'end';
@@ -21,7 +21,7 @@ const {
   href,
   image,
   imageAlt,
-  tech = [],
+  description,
   aspect = '4 / 5',
   width = '100%',
   align = 'start',
@@ -31,12 +31,14 @@ const {
 
 const number = String(index).padStart(2, '0');
 const label = title ?? `Espacio ${number}`;
+const external = Boolean(href && /^https?:\/\//.test(href));
 const Tag = href ? 'a' : 'article';
 ---
 
 <Tag
   class:list={['work-card', `work-card--${align}`, className]}
   {...(href ? { href } : {})}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   style={`--aspect: ${aspect}; --card-width: ${width}`}
 >
   <div class="work-frame">
@@ -52,10 +54,8 @@ const Tag = href ? 'a' : 'article';
       <span class="work-frame-index" aria-hidden="true">{number}</span>
     )}
 
-    {tech.length > 0 ? (
-      <ul class="work-frame-tech" aria-label="Tecnologías">
-        {tech.map((item) => <li>{item}</li>)}
-      </ul>
+    {description ? (
+      <p class="work-frame-description">{description}</p>
     ) : (
       !image && <span class="work-frame-label" aria-hidden="true">imagen</span>
     )}

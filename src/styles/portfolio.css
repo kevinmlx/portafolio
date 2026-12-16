@@ -1,10 +1,9 @@
-/* Hallmark · checked: 2026-12-09 · genre: editorial
- * floor: 0 FAIL (static + judged; render unavailable) · fixed: 5 (63, 64, 75, F3, F16) · structural: 0 · waived: 11, 68, 80, 81
- * built: Hallmark · shape: Sun Clock · theme: custom (engraved sun) · hero: split, headline left, sun right · nav: wordmark + two anchors · footer: hairline + back to top · job: see work, get in touch · signature: a living sun clock · material: the sun, local time, work slots, the me almanac · absent: projects, metrics, testimonials · redesign: polish · me: day/night almanac · v2.0.0 */
+/* Hallmark · checked: 2026-12-16 · genre: editorial
+ * floor: 0 FAIL (static + judged; render unavailable) · fixed: 5 (63, 64, 75, F3, F16) · structural: 0 · waived: 11, 80, 81
+ * built: Hallmark · shape: Sun Clock · theme: custom (engraved sun) · hero: split, headline left, sun right · nav: wordmark + two anchors · footer: hairline + back to top · job: see work, get in touch · signature: a living sun clock · material: the sun, local time, work projects, the me almanac · absent: metrics, testimonials · redesign: polish · me: day/night almanac · v2.0.0 */
 /* Hallmark · waive 11 · the constellation hover belongs to the night sky, not a control · the names are a discovery layer in the page's signature sky */
-/* Hallmark · waive 68 · the brief asks for a six-slot work archive · the owner supplies the projects and the slots are numbered and labeled */
-/* Hallmark · waive 80 · the sun is the requested signature and the only image · it is drawn in the page's own paper and ink material, not filler */
-/* Hallmark · waive 81 · the work slots and the me portrait are the owner's requested empty frames · the work labels and the km monogram make the placeholder state explicit */
+/* Hallmark · waive 80 · the sun is the requested signature · it is drawn in the page's own paper and ink material, not filler */
+/* Hallmark · waive 81 · the me portrait is the owner's requested empty frame · the km monogram makes the almanac placeholder state explicit */
 /* Hallmark · dismissed 49 · the sun button's visible content is an aria-hidden SVG; its real label is aria-label "Cambiar la luz del cielo" and cannot wrap */
 
 :root {
@@ -591,7 +590,8 @@ svg {
 .hero-action:active,
 .footer a:active,
 .me-email:active,
-.section-copy a:active {
+.section-copy a:active,
+.work-card:active {
   opacity: 0.72;
 }
 
@@ -1074,7 +1074,8 @@ html.js[data-celestial="moon"] .ray-sway {
 
 /* Work */
 
-.work {
+.work,
+.trabajo {
   scroll-margin-top: 24px;
 }
 
@@ -1191,23 +1192,19 @@ html.js[data-celestial="moon"] .ray-sway {
   left: 12px;
 }
 
-.work-frame-tech {
+.work-frame-description {
   position: absolute;
   inset: auto 0 0;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
   margin: 0;
   padding: 8px 12px;
   background: var(--sheet-paper);
   border-top: 1px solid var(--sheet-rule);
   color: var(--sheet-muted-strong);
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 12px;
   line-height: 1.4;
-  letter-spacing: 0.01em;
-  list-style: none;
+  text-wrap: pretty;
 }
 
 .work-caption {
@@ -1723,9 +1720,8 @@ html.js .me-almanac[data-state="night"] .me-night {
 
 @media (max-width: 720px) {
   .work-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-    row-gap: 40px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
   }
 
   .work-col,

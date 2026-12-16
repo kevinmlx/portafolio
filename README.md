@@ -30,7 +30,7 @@ Tailwind v4 está configurado para componentes nuevos. Los tokens de `@theme` ap
 
 Disponibles: `paper`, `paper-2`, `ink`, `muted`, `rule`, `focus`, `sheet`, `sheet-2`, `sheet-ink`, `sheet-muted`, `sheet-muted-strong`, `sheet-rule`; `font-serif`, `font-mono`, `font-display`, `font-body`, `font-outlier`; `p-gutter`, `p-step`, `gap-col`.
 
-El hero, el cielo, el sol y el almanaque de `me` siguen en CSS propio porque son SVG animado, estados por fase, pseudo-elementos y `prefers-reduced-motion`.
+El hero, el cielo, el sol y el almanaque de `yo` siguen en CSS propio porque son SVG animado, estados por fase, pseudo-elementos y `prefers-reduced-motion`.
 
 ## GitHub Pages
 
