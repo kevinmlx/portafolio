@@ -1,10 +1,10 @@
 /* Hallmark · checked: 2026-12-16 · genre: editorial
- * floor: 0 FAIL (static + judged; render unavailable) · fixed: 5 (63, 64, 75, F3, F16) · structural: 0 · waived: 11, 80, 81
- * built: Hallmark · shape: Sun Clock · theme: custom (engraved sun) · hero: split, headline left, sun right · nav: wordmark + two anchors · footer: hairline + back to top · job: see work, get in touch · signature: a living sun clock · material: the sun, local time, work projects, the me almanac · absent: metrics, testimonials · redesign: polish · me: day/night almanac · v2.0.0 */
+ * floor: 0 FAIL (static + judged; render unavailable) · fixed: 5 (63, 64, 75, F3, F16) · structural: 0 · waived: 11, 80
+ * built: Hallmark · shape: Sun Clock · theme: custom (engraved sun) · hero: split, headline left, sun right · nav: wordmark + two anchors · footer: hairline + back to top · job: see work, get in touch · signature: a living sun clock · material: the sun, local time, work projects, the me almanac, profile photos · absent: metrics, testimonials · redesign: polish · me: day/night almanac · v2.0.0 */
 /* Hallmark · waive 11 · the constellation hover belongs to the night sky, not a control · the names are a discovery layer in the page's signature sky */
 /* Hallmark · waive 80 · the sun is the requested signature · it is drawn in the page's own paper and ink material, not filler */
-/* Hallmark · waive 81 · the me portrait is the owner's requested empty frame · the km monogram makes the almanac placeholder state explicit */
 /* Hallmark · dismissed 49 · the sun button's visible content is an aria-hidden SVG; its real label is aria-label "Cambiar la luz del cielo" and cannot wrap */
+/* Hallmark · dismissed 28a · the hero sun is the LCP; the me portrait is lazy below the work section */
 
 :root {
   --paper: #f2efe6;
@@ -1527,6 +1527,69 @@ html.js .me-almanac[data-state="night"] .me-night {
   margin-bottom: 8px;
 }
 
+.me-production {
+  margin-top: clamp(24px, 3vw, 36px);
+}
+
+.me-production .me-shelf-label {
+  margin-bottom: 8px;
+}
+
+.me-production-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.me-production-list li {
+  border-top: 1px solid var(--card-rule);
+}
+
+.me-production-list li:last-child {
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.me-production-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  color: var(--card-ink);
+  text-decoration: none;
+}
+
+.me-production-name {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.2;
+}
+
+.me-production-category {
+  color: var(--card-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.me-production-list a:hover .me-production-name,
+.me-production-list a:focus-visible .me-production-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.me-production-list a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.me-production-list a:active {
+  opacity: 0.72;
+}
+
 .me-night .me-lead {
   margin-bottom: clamp(20px, 3vw, 32px);
 }
@@ -1614,6 +1677,7 @@ html.js .me-almanac[data-state="night"] .me-night {
 }
 
 .me-portrait-frame {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -1628,18 +1692,31 @@ html.js .me-almanac[data-state="night"] .me-night {
     border-color 0.5s var(--ease);
 }
 
-.me-portrait-frame span {
-  color: var(--card-muted);
-  font-family: var(--serif);
-  font-size: clamp(52px, 6vw, 88px);
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-
-.me-portrait-frame img {
+.me-portrait-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.45s var(--ease);
+}
+
+.me-portrait-img--serious {
+  object-position: 50% 30%;
+  opacity: 1;
+}
+
+.me-portrait-img--fun {
+  object-position: 50% 35%;
+  opacity: 0;
+}
+
+.me-almanac[data-state="night"] .me-portrait-img--serious {
+  opacity: 0;
+}
+
+.me-almanac[data-state="night"] .me-portrait-img--fun {
+  opacity: 1;
 }
 
 /* Footer */
@@ -1820,6 +1897,7 @@ html.js .me-almanac[data-state="night"] .me-night {
   .me-almanac,
   .me-dial-icon,
   .me-portrait-frame,
+  .me-portrait-img,
   .sun-rays *,
   .sun-body *,
   .moon-orbits *,

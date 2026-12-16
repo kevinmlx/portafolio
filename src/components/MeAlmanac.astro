@@ -1,10 +1,25 @@
 ---
 import { SITE } from '../consts';
+import seria from '../assets/seria.jpeg';
+import recoacha from '../assets/recocha.jpeg';
 
 const ME = {
   role: 'Desarrollador por gusto y profesión.',
   dayNote: 'Construyo sitios, interfaces y experimentos.',
   work: ['Astro', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'CSS', 'Vite', 'Git'],
+  projects: [
+    { name: 'NortServer', category: 'Facturación DIAN', href: 'https://nortserver.com/' },
+    {
+      name: 'Gestarux',
+      category: 'ERP y facturación DGII',
+      href: 'https://gestarux.com/',
+    },
+    {
+      name: 'CCTXV Solution',
+      category: 'Seguridad y CCTV',
+      href: 'https://cctxvcamerasolution.com/',
+    },
+  ],
   art: 'Literatura, guitarra y escritura.',
   book: {
     title: 'Siddhartha',
@@ -69,6 +84,20 @@ const ME = {
               {ME.work.map((item) => <li>{item}</li>)}
             </ul>
           </div>
+
+          <div class="me-production">
+            <p class="me-shelf-label">en producción</p>
+            <ul class="me-production-list">
+              {ME.projects.map((project) => (
+                <li>
+                  <a href={project.href} target="_blank" rel="noopener noreferrer">
+                    <span class="me-production-name">{project.name}</span>
+                    <span class="me-production-category">{project.category}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section class="me-face me-night" aria-labelledby="me-night-title">
@@ -117,7 +146,23 @@ const ME = {
 
       <figure class="me-portrait">
         <div class="me-portrait-frame">
-          <span aria-hidden="true">km</span>
+          <img
+            class="me-portrait-img me-portrait-img--serious"
+            src={seria.src}
+            alt="Retrato de Kevin Martinez"
+            data-me-portrait="day"
+            loading="lazy"
+            decoding="async"
+          />
+          <img
+            class="me-portrait-img me-portrait-img--fun"
+            src={recoacha.src}
+            alt="Retrato divertido de Kevin Martinez"
+            data-me-portrait="night"
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </figure>
     </div>
@@ -133,12 +178,17 @@ const ME = {
     const button = card.querySelector<HTMLButtonElement>('[data-me-toggle]');
     if (!button) return;
 
+    const serious = card.querySelector<HTMLImageElement>('[data-me-portrait="day"]');
+    const fun = card.querySelector<HTMLImageElement>('[data-me-portrait="night"]');
+
     const setState = (night: boolean) => {
       card.dataset.state = night ? 'night' : 'day';
       button.setAttribute('aria-pressed', String(night));
       button.setAttribute('aria-label', night ? 'Ver lo que hago' : 'Ver lo que me hace');
       const label = button.querySelector<HTMLElement>('[data-me-toggle-label]');
       if (label) label.textContent = night ? 'lo que hago' : 'lo que me hace';
+      serious?.setAttribute('aria-hidden', String(night));
+      fun?.setAttribute('aria-hidden', String(!night));
     };
 
     button.addEventListener('click', () => {
