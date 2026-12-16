@@ -23,19 +23,20 @@ const ME = {
   art: 'Literatura, guitarra y escritura.',
   book: {
     title: 'Siddhartha',
+    artist: 'Hermann Hesse',
     note: 'el libro que más me representa',
   },
   songs: [
-    { title: 'Aruarian Dance', artist: 'Nujabes', note: 'la que suena siempre' },
+  { title: 'Aruarian Dance', artist: 'Nujabes', note: 'la mejor canción del mundo' },
     {
       title: 'No soy de aquí ni soy de allá',
       artist: 'Facundo Cabral',
-      note: 'la que me acompaña',
+      note: 'poesía y guitarra',
     },
   ],
-  books: ['Crimen y castigo', 'Niebla', 'Notas del subsuelo'],
-  albums: ['La nube en el jardín', 'La vida era más corta', 'Euphanasia (Buhodermia)'],
-  artists: ['Facundo Cabral', 'Canserbero', 'Nujabes'],
+  books: ['Crimen y castigo', 'Niebla', 'Notas del subsuelo', 'Sobre la brevedad de la vida'],
+  albums: ['La nube en el jardín', 'La vida era más corta', 'Vida', 'Muerte'],
+  artists: ['Facundo Cabral', 'Canserbero', 'Nujabes', 'Milo J'],
   email: SITE.EMAIL,
 };
 ---
@@ -106,6 +107,7 @@ const ME = {
 
           <div class="me-feature">
             <p class="me-feature-title">{ME.book.title}</p>
+            <p class="me-feature-author">{ME.book.artist}</p>
             <p class="me-feature-note">{ME.book.note}</p>
           </div>
 

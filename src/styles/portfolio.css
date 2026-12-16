@@ -1595,7 +1595,10 @@ html.js .me-almanac[data-state="night"] .me-night {
 }
 
 .me-feature {
-  padding: 16px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 8px 0;
   border-top: 1px solid var(--card-rule);
   border-bottom: 1px solid var(--card-rule);
 }
@@ -1604,13 +1607,22 @@ html.js .me-almanac[data-state="night"] .me-night {
   margin: 0;
   color: var(--card-ink);
   font-family: var(--serif);
-  font-size: clamp(24px, 2.2vw, 32px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.2;
+}
+
+.me-feature-author {
+  margin: 0;
+  color: var(--card-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .me-feature-note {
-  margin: 4px 0 0;
+  grid-column: 1 / -1;
+  margin: 0;
   color: var(--card-muted);
   font-family: var(--font-body);
   font-size: 12px;
